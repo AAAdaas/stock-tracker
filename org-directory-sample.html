@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>組織ディレクトリ</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif; background: #f0f4f8; }
+    input, select, button, textarea { font-family: inherit; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const SEED_TASKS = [
+  {id:"t001",dept:"第1部署",group:"企画グループ",category1:"HR",category2:"研修とりまとめ",category3:"",manual_url:"",is_active:true},
+  {id:"t002",dept:"第1部署",group:"企画グループ",category1:"HR",category2:"部内研修・スキル強化",category3:"",manual_url:"",is_active:true},
+  {id:"t003",dept:"第1部署",group:"企画グループ",category1:"HR",category2:"新入社員・転入者への業務説明",category3:"",manual_url:"",is_active:true},
+  {id:"t004",dept:"第1部署",group:"企画グループ",category1:"HR",category2:"組織表作成・部内担当表管理",category3:"",manual_url:"",is_active:true},
+  {id:"t005",dept:"第1部署",group:"企画グループ",category1:"HR",category2:"緊急連絡網管理",category3:"",manual_url:"",is_active:true},
+  {id:"t006",dept:"第1部署",group:"企画グループ",category1:"会議体",category2:"会議体運営",category3:"会議体A",manual_url:"",is_active:true},
+  {id:"t007",dept:"第1部署",group:"企画グループ",category1:"会議体",category2:"会議体運営・とりまとめ",category3:"会議体B",manual_url:"",is_active:true},
+  {id:"t008",dept:"第1部署",group:"企画グループ",category1:"契約",category2:"窓口・とりまとめ",category3:"",manual_url:"",is_active:true},
+  {id:"t009",dept:"第1部署",group:"企画グループ",category1:"全社・本部内",category2:"★ITアンバサダー",category3:"",manual_url:"",is_active:true},
+  {id:"t010",dept:"第1部署",group:"企画グループ",category1:"全社・本部内",category2:"★情報セキュリティ推進者",category3:"",manual_url:"",is_active:true},
+  {id:"t011",dept:"第1部署",group:"企画グループ",category1:"予算",category2:"当初予算策定・月次進捗とりまとめ",category3:"",manual_url:"",is_active:true},
+  {id:"t012",dept:"第1部署",group:"企画グループ",category1:"企画",category2:"部内企画実施・フォロー",category3:"",manual_url:"",is_active:true},
+  {id:"t013",dept:"第1部署",group:"企画グループ",category1:"広報・渉外対応",category2:"広報活動",category3:"取材対応等",manual_url:"",is_active:true},
+  {id:"t014",dept:"第1部署",group:"企画グループ",category1:"財務・収益管理",category2:"予算/実績 取りまとめ",category3:"",manual_url:"",is_active:true},
+  {id:"t015",dept:"第1部署",group:"企画グループ",category1:"総務",category2:"オフィス管理",category3:"",manual_url:"",is_active:true},
+  {id:"t016",dept:"第1部署",group:"企画グループ",category1:"総務",category2:"郵便物対応",category3:"",manual_url:"",is_active:true},
+  {id:"t017",dept:"第1部署",group:"企画グループ",category1:"表彰制度",category2:"表彰制度 全体進捗フォロー",category3:"",manual_url:"",is_active:true},
+  {id:"t018",dept:"第1部署",group:"企画グループ",category1:"表彰制度",category2:"表彰式運営・企画",category3:"",manual_url:"",is_active:true},
+  {id:"t019",dept:"第1部署",group:"企画グループ",category1:"秘書",category2:"部長秘書",category3:"",manual_url:"",is_active:true},
+  {id:"t020",dept:"第1部署",group:"企画グループ",category1:"システム",category2:"システムプロジェクト責任者",category3:"",manual_url:"",is_active:true},
+  {id:"t021",dept:"第1部署",group:"地域1グループ",category1:"国担当",category2:"国担当",category3:"国A",manual_url:"",is_active:true},
+  {id:"t022",dept:"第1部署",group:"地域1グループ",category1:"国担当",category2:"国担当",category3:"国B",manual_url:"",is_active:true},
+  {id:"t023",dept:"第1部署",group:"地域1グループ",category1:"国担当",category2:"国担当",category3:"国C",manual_url:"",is_active:true},
+  {id:"t024",dept:"第1部署",group:"地域1グループ",category1:"商品・価格",category2:"商品・価格とりまとめ",category3:"製品X",manual_url:"",is_active:true},
+  {id:"t025",dept:"第1部署",group:"地域1グループ",category1:"商品・価格",category2:"商品・価格とりまとめ",category3:"製品Y",manual_url:"",is_active:true},
+  {id:"t026",dept:"第1部署",group:"地域2グループ",category1:"国担当",category2:"国担当",category3:"国D",manual_url:"",is_active:true},
+  {id:"t027",dept:"第1部署",group:"地域2グループ",category1:"国担当",category2:"国担当",category3:"国E",manual_url:"",is_active:true},
+  {id:"t028",dept:"第1部署",group:"地域2グループ",category1:"商品・価格",category2:"商品・価格とりまとめ",category3:"製品Z",manual_url:"",is_active:true},
+  {id:"t029",dept:"第1部署",group:"需給グループ",category1:"需給",category2:"モデル別配分担当者",category3:"製品X",manual_url:"",is_active:true},
+  {id:"t030",dept:"第1部署",group:"需給グループ",category1:"需給",category2:"モデル別配分担当者",category3:"製品Y",manual_url:"",is_active:true},
+  {id:"t031",dept:"第1部署",group:"需給グループ",category1:"需給",category2:"部内販売報告",category3:"販売計画・実績",manual_url:"",is_active:true},
+  {id:"t032",dept:"第1部署",group:"需給グループ",category1:"需給",category2:"生産・配分報告",category3:"",manual_url:"",is_active:true},
+  {id:"t033",dept:"第1部署",group:"価格グループ",category1:"価格",category2:"とりまとめ担当者",category3:"予算策定",manual_url:"",is_active:true},
+  {id:"t034",dept:"第1部署",group:"価格グループ",category1:"価格",category2:"価格検討",category3:"定期価格改定",manual_url:"",is_active:true},
+  {id:"t035",dept:"第1部署",group:"価格グループ",category1:"価格",category2:"工場・商品別価格実務担当",category3:"",manual_url:"",is_active:true},
+  {id:"t036",dept:"第1部署",group:"価格グループ",category1:"価格",category2:"月次価格処理",category3:"",manual_url:"",is_active:true},
+  {id:"t037",dept:"第1部署",group:"価格グループ",category1:"事業管理",category2:"事業体管理/事業企画",category3:"中長期経営計画",manual_url:"",is_active:true},
+  {id:"t038",dept:"第1部署",group:"価格グループ",category1:"財務・収益管理",category2:"原価収益管理",category3:"",manual_url:"",is_active:true},
+  {id:"t039",dept:"第1部署",group:"価格グループ",category1:"社内管理",category2:"SOX法対応",category3:"",manual_url:"",is_active:true},
+  {id:"t040",dept:"第1部署",group:"販促・DXグループ",category1:"DX",category2:"サイバーセキュリティ推進",category3:"",manual_url:"",is_active:true},
+  {id:"t041",dept:"第1部署",group:"販促・DXグループ",category1:"販促",category2:"販促統括企画",category3:"",manual_url:"",is_active:true},
+  {id:"t042",dept:"第1部署",group:"販促・DXグループ",category1:"販促",category2:"推進基本企画",category3:"",manual_url:"",is_active:true},
+  {id:"t043",dept:"第2部署",group:"企画グループ",category1:"HR",category2:"研修とりまとめ",category3:"",manual_url:"",is_active:true},
+  {id:"t044",dept:"第2部署",group:"企画グループ",category1:"予算",category2:"予算策定・進捗管理",category3:"",manual_url:"",is_active:true},
+  {id:"t045",dept:"第2部署",group:"地域グループ",category1:"国担当",category2:"国担当",category3:"国F",manual_url:"",is_active:true},
+  {id:"t046",dept:"第2部署",group:"地域グループ",category1:"国担当",category2:"国担当",category3:"国G",manual_url:"",is_active:true},
+  {id:"t047",dept:"第2部署",group:"地域グループ",category1:"財務・収益管理",category2:"とりまとめ",category3:"予算",manual_url:"",is_active:true},
+];
+
+const SEED_ASSIGNMENTS = [
+  {id:"a001",task_id:"t001",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a002",task_id:"t001",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"sub",valid_from:"2024-04-01",valid_until:""},
+  {id:"a003",task_id:"t002",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a004",task_id:"t003",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a005",task_id:"t004",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a006",task_id:"t005",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a007",task_id:"t006",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a008",task_id:"t006",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"sub",valid_from:"2024-04-01",valid_until:""},
+  {id:"a009",task_id:"t007",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a010",task_id:"t008",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a011",task_id:"t009",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a012",task_id:"t010",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a013",task_id:"t011",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a014",task_id:"t012",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a015",task_id:"t013",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a016",task_id:"t014",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a017",task_id:"t015",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a018",task_id:"t016",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a019",task_id:"t017",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a020",task_id:"t018",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a021",task_id:"t019",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a022",task_id:"t020",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a023",task_id:"t021",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a024",task_id:"t022",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a025",task_id:"t023",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a026",task_id:"t024",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a027",task_id:"t025",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a028",task_id:"t026",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a029",task_id:"t027",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a030",task_id:"t028",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a031",task_id:"t029",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a032",task_id:"t030",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a033",task_id:"t031",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a034",task_id:"t032",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a035",task_id:"t033",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a036",task_id:"t034",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a037",task_id:"t035",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a038",task_id:"t036",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a039",task_id:"t037",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a040",task_id:"t038",employee_name:"山田 太郎",employee_email:"yamada.taro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a041",task_id:"t039",employee_name:"鈴木 花子",employee_email:"suzuki.hanako@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a042",task_id:"t040",employee_name:"田中 次郎",employee_email:"tanaka.jiro@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a043",task_id:"t041",employee_name:"佐藤 美咲",employee_email:"sato.misaki@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a044",task_id:"t042",employee_name:"伊藤 健",employee_email:"ito.ken@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a045",task_id:"t043",employee_name:"中村 さくら",employee_email:"nakamura.sakura@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a046",task_id:"t044",employee_name:"中村 さくら",employee_email:"nakamura.sakura@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a047",task_id:"t045",employee_name:"加藤 雄太",employee_email:"kato.yuta@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a048",task_id:"t046",employee_name:"加藤 雄太",employee_email:"kato.yuta@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+  {id:"a049",task_id:"t047",employee_name:"中村 さくら",employee_email:"nakamura.sakura@sample.co.jp",role:"main",valid_from:"2024-04-01",valid_until:""},
+];
+
+const genId = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+const C = {bg:'#f0f4f8',card:'#ffffff',border:'#dde3ea',accent:'#2563eb',accent2:'#7c3aed',accent3:'#059669',warn:'#d97706',danger:'#dc2626',text:'#1e293b',sub:'#64748b',muted:'#94a3b8'};
+const pal=['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#14b8a6'];
+const avc=(n='')=>pal[n.charCodeAt(0)%pal.length];
+
+const Avatar = ({name='', size=36}) => (
+  <div style={{width:size,height:size,borderRadius:'50%',background:avc(name),display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:size*.38,flexShrink:0}}>
+    {name[0]||'?'}
+  </div>
+);
+
+const RoleBadge = ({role}) => {
+  const m = {main:['主担当','#2563eb'],sub:['副担当','#7c3aed'],advisor:['Advisor','#059669']};
+  const [l,c] = m[role]||['—','#94a3b8'];
+  return <span style={{background:c+'18',color:c,borderRadius:5,padding:'2px 8px',fontSize:11,fontWeight:700}}>{l}</span>;
+};
+
+const iStyle = (x={}) => ({background:'#ffffff',border:`1px solid ${C.border}`,borderRadius:8,color:C.text,padding:'8px 12px',fontSize:14,width:'100%',boxSizing:'border-box',fontFamily:'inherit',outline:'none',...x});
+const Inp = (p) => <input style={iStyle()} {...p}/>;
+const Sel = ({children,...p}) => <select style={iStyle()} {...p}>{children}</select>;
+const Row = ({label,children}) => <div><div style={{color:C.sub,fontSize:12,marginBottom:5}}>{label}</div>{children}</div>;
+const Btn = ({children,onClick,color=C.accent,outline=false,small=false,disabled=false}) => (
+  <button onClick={onClick} disabled={disabled} style={{background:outline?'transparent':color,border:`1px solid ${color}`,borderRadius:8,color:outline?color:'#fff',padding:small?'5px 12px':'8px 18px',fontSize:small?12:14,fontWeight:600,cursor:disabled?'not-allowed':'pointer',opacity:disabled?.5:1}}>
+    {children}
+  </button>
+);
+const Overlay = ({children,onClose}) => (
+  <div style={{position:'fixed',inset:0,background:'#00000060',zIndex:200,display:'flex',alignItems:'center',justifyContent:'center',padding:20}} onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()}>{children}</div>
+  </div>
+);
+const ModalBox = ({title,children,onClose,w=520}) => (
+  <div style={{background:'#fff',border:`1px solid ${C.border}`,borderRadius:16,padding:28,width:'100%',maxWidth:w,maxHeight:'90vh',overflow:'auto',boxShadow:'0 8px 32px #00000018'}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
+      <span style={{color:C.text,fontSize:18,fontWeight:700}}>{title}</span>
+      <button onClick={onClose} style={{background:'none',border:'none',color:C.sub,fontSize:24,cursor:'pointer',lineHeight:1}}>×</button>
+    </div>
+    {children}
+  </div>
+);
+
+function Toast({msg, onDone}) {
+  useEffect(()=>{const t=setTimeout(onDone,2200);return()=>clearTimeout(t);},[]);
+  return <div style={{position:'fixed',bottom:32,left:'50%',transform:'translateX(-50%)',background:C.accent3,color:'#fff',borderRadius:10,padding:'12px 24px',fontWeight:700,fontSize:14,zIndex:300,boxShadow:'0 4px 20px #0006'}}>{msg}</div>;
+}
+
+function ConfirmDialog({msg,onOk,onCancel}) {
+  return (
+    <Overlay onClose={onCancel}>
+      <ModalBox title="確認" onClose={onCancel} w={360}>
+        <p style={{color:C.text,marginBottom:24}}>{msg}</p>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
+          <Btn outline onClick={onCancel}>キャンセル</Btn>
+          <Btn color={C.danger} onClick={onOk}>削除する</Btn>
+        </div>
+      </ModalBox>
+    </Overlay>
+  );
+}
+
+// localStorage を使ったストレージ（ブラウザで永続化）
+function useStorage(key, seed) {
+  const [data, setRaw] = useState(() => {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : seed;
+    } catch { return seed; }
+  });
+  const [loading] = useState(false);
+
+  const set = useCallback((val) => {
+    setRaw(prev => {
+      const next = typeof val === 'function' ? val(prev) : val;
+      try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, [key]);
+
+  return [data, set, loading];
+}
+
+function TaskForm({task, deptGroups, onSave, onClose}) {
+  const depts = Object.keys(deptGroups);
+  const [f, setF] = useState({
+    dept: task.dept||depts[0]||'', group: task.group||'',
+    category1: task.category1||'', category2: task.category2||'',
+    category3: task.category3||'', manual_url: task.manual_url||'',
+    is_active: task.is_active!==false
+  });
+  const s = (k,v) => setF(p=>({...p,[k]:v}));
+  const groups = deptGroups[f.dept]||[];
+  const save = () => {
+    if(!f.category2.trim()) return alert('役割・役職名を入力してください');
+    onSave({...task,...f,id:task.id||genId('t')});
+  };
+  return (
+    <Overlay onClose={onClose}>
+      <ModalBox title={task.id?'業務を編集':'業務を追加'} onClose={onClose}>
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          <Row label="部署"><Sel value={f.dept} onChange={e=>s('dept',e.target.value)}>{depts.map(d=><option key={d}>{d}</option>)}</Sel></Row>
+          <Row label="グループ"><Sel value={f.group} onChange={e=>s('group',e.target.value)}><option value="">（選択）</option>{groups.map(g=><option key={g}>{g}</option>)}</Sel></Row>
+          <Row label="業務区分（カテゴリ1）"><Inp value={f.category1} onChange={e=>s('category1',e.target.value)} placeholder="HR / 価格 / 需給 …"/></Row>
+          <Row label="役割・役職名（カテゴリ2）*"><Inp value={f.category2} onChange={e=>s('category2',e.target.value)} placeholder="担当業務の名称"/></Row>
+          <Row label="対象・補足（カテゴリ3）"><Inp value={f.category3} onChange={e=>s('category3',e.target.value)} placeholder="国名・モデル名など"/></Row>
+          <Row label="マニュアルURL"><Inp value={f.manual_url} onChange={e=>s('manual_url',e.target.value)} placeholder="https://sharepoint…"/></Row>
+          <Row label="ステータス">
+            <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',color:C.text,fontSize:14}}>
+              <input type="checkbox" checked={f.is_active} onChange={e=>s('is_active',e.target.checked)}/>
+              有効にする（検索・組織図に表示）
+            </label>
+          </Row>
+        </div>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:24}}>
+          <Btn outline onClick={onClose}>キャンセル</Btn>
+          <Btn onClick={save}>{task.id?'保存':'追加'}</Btn>
+        </div>
+      </ModalBox>
+    </Overlay>
+  );
+}
+
+function AssignmentForm({assignment, taskLabel, onSave, onClose}) {
+  const [f, setF] = useState({
+    employee_name: assignment.employee_name||'', employee_email: assignment.employee_email||'',
+    role: assignment.role||'main', valid_from: assignment.valid_from||new Date().toISOString().slice(0,10),
+    valid_until: assignment.valid_until||''
+  });
+  const s = (k,v) => setF(p=>({...p,[k]:v}));
+  const save = () => {
+    if(!f.employee_name.trim()) return alert('担当者名を入力してください');
+    if(!f.employee_email.trim()) return alert('メールアドレスを入力してください');
+    onSave({...assignment,...f,id:assignment.id||genId('a')});
+  };
+  return (
+    <Overlay onClose={onClose}>
+      <ModalBox title={assignment.id?'担当者を編集':'担当者を追加'} onClose={onClose} w={460}>
+        <div style={{background:'#f1f5f9',borderRadius:8,padding:'7px 12px',marginBottom:16,fontSize:12,color:C.sub}}>業務: {taskLabel}</div>
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          <Row label="担当者名 *"><Inp value={f.employee_name} onChange={e=>s('employee_name',e.target.value)} placeholder="田中 太郎"/></Row>
+          <Row label="メールアドレス *"><Inp type="email" value={f.employee_email} onChange={e=>s('employee_email',e.target.value)} placeholder="tanaka@company.co.jp"/></Row>
+          <Row label="役割"><Sel value={f.role} onChange={e=>s('role',e.target.value)}><option value="main">主担当</option><option value="sub">副担当</option><option value="advisor">Advisor</option></Sel></Row>
+          <Row label="担当開始日"><Inp type="date" value={f.valid_from} onChange={e=>s('valid_from',e.target.value)}/></Row>
+          <Row label="担当終了日（空欄＝現在も担当）"><Inp type="date" value={f.valid_until} onChange={e=>s('valid_until',e.target.value)}/></Row>
+        </div>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:24}}>
+          <Btn outline onClick={onClose}>キャンセル</Btn>
+          <Btn onClick={save}>{assignment.id?'保存':'追加'}</Btn>
+        </div>
+      </ModalBox>
+    </Overlay>
+  );
+}
+
+// ══════════════════════════════════════════════
+//  かんばんボード（管理タブ）
+// ══════════════════════════════════════════════
+
+function AddPersonInline({ taskId, defaultRole, onAdd, onCancel }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState(defaultRole || 'main');
+  const ref = React.useRef(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  const submit = () => {
+    if (!name.trim()) return;
+    onAdd({ task_id: taskId, employee_name: name.trim(), employee_email: email.trim(),
+      role, valid_from: new Date().toISOString().slice(0,10), valid_until: '', id: genId('a') });
+  };
+  return (
+    <div style={{ background: '#f0f9ff', border: `1.5px dashed ${C.accent}`, borderRadius: 10, padding: '10px', marginTop: 4 }}>
+      <input ref={ref} value={name} onChange={e => setName(e.target.value)} placeholder="氏名 *"
+        onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') onCancel(); }}
+        style={{ ...iStyle(), fontSize: 12, marginBottom: 5, padding: '6px 9px' }} />
+      <input value={email} onChange={e => setEmail(e.target.value)} placeholder="メール（任意）"
+        onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') onCancel(); }}
+        style={{ ...iStyle(), fontSize: 12, marginBottom: 5, padding: '6px 9px' }} />
+      <select value={role} onChange={e => setRole(e.target.value)}
+        style={{ ...iStyle(), fontSize: 12, marginBottom: 8, padding: '6px 9px' }}>
+        <option value="main">主担当</option>
+        <option value="sub">副担当</option>
+        <option value="advisor">Advisor</option>
+      </select>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button onClick={submit}
+          style={{ flex: 1, background: C.accent, color: '#fff', border: 'none', borderRadius: 7, padding: '7px 0', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+          ＋ 追加
+        </button>
+        <button onClick={onCancel}
+          style={{ background: '#fff', color: C.sub, border: `1px solid ${C.border}`, borderRadius: 7, padding: '7px 12px', fontSize: 12, cursor: 'pointer' }}>
+          ✕
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ManageTab({tasks, setTasks, assignments, setAssignments, viewPeriod, setViewPeriod, periodOptions, periodLabel}) {
+  // ── 部署・グループ構造 ────────────────────────
+  const deptGroups = {};
+  tasks.forEach(t => {
+    if (!deptGroups[t.dept]) deptGroups[t.dept] = new Set();
+    if (t.group) deptGroups[t.dept].add(t.group);
+  });
+  Object.keys(deptGroups).forEach(k => { deptGroups[k] = Array.from(deptGroups[k]).sort(); });
+  const depts = Object.keys(deptGroups).sort();
+
+  const [fDept, setFDept] = useState(depts[0] || '');
+  const [fGroup, setFGroup] = useState('');
+  const [fCategory1, setFCategory1] = useState('');
+  const [toast, setToast] = useState('');
+  const [addingTo, setAddingTo] = useState(null);
+  const [copied, setCopied] = useState(null);
+  const [confirmDel, setConfirmDel] = useState(null);
+  const [addingTask, setAddingTask] = useState(false);
+  const [newTask, setNewTask] = useState({ category1:'', category2:'', category3:'' });
+
+  // ── 編集（下書き）モード ─────────────────────
+  const [editMode, setEditMode] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [changeLabel, setChangeLabel] = useState('');
+  const [changeLabelInput, setChangeLabelInput] = useState({ period: '', memo: '' });
+  const [draftTasks, setDraftTasks] = useState(null);
+  const [draftAssignments, setDraftAssignments] = useState(null);
+  // 編集開始時の変更時期（YYYY-MM-01形式）
+  const [changePeriodDate, setChangePeriodDate] = useState('');
+
+  // ── 時点閲覧はAppから props で受け取る ───────────
+  // viewPeriod, setViewPeriod, periodOptions, periodLabel はprops
+
+  // 閲覧基準日（today or 指定月の月初）
+  const viewDateStr = viewPeriod === 'today'
+    ? new Date().toISOString().slice(0, 10)
+    : viewPeriod + '-01';
+
+  // 表示・操作するデータ
+  const liveTasks = editMode ? draftTasks : tasks;
+  const liveAssignments = editMode
+    ? draftAssignments.filter(a => !a.valid_until)
+    : assignments.filter(a => {
+        const from  = a.valid_from  || '0000-01-01';
+        const until = a.valid_until || '9999-12-31';
+        return from <= viewDateStr && viewDateStr < until;
+      });
+
+  const notify = m => { setToast(m); setTimeout(() => setToast(''), 2600); };
+
+  // 編集開始
+  const startEdit = () => {
+    const { period, memo } = changeLabelInput;
+    const [y, m] = period.split('-');
+    const label = `${y}年${parseInt(m)}月${memo ? '　' + memo : ''}`;
+    const periodDate = period + '-01'; // "YYYY-MM-01"
+    setDraftTasks(JSON.parse(JSON.stringify(tasks)));
+    // 下書き：現在有効なアサインだけを操作対象にコピー
+    setDraftAssignments(JSON.parse(JSON.stringify(assignments)));
+    setChangeLabel(label);
+    setChangePeriodDate(periodDate);
+    setShowEditModal(false);
+    setEditMode(true);
+    notify('✏️ 編集モード開始 — 変更は「反映」を押すまで保存されません');
+  };
+
+  // 反映（有効期間を更新して本番に書き戻し）
+  const applyDraft = () => {
+    const periodDate = changePeriodDate; // "YYYY-MM-01"
+
+    // 現在有効なアサイン（valid_until が空）のうち、
+    // 下書きで変更・削除されたものに valid_until をセット
+    const originalActive = assignments.filter(a => !a.valid_until);
+    const draftActive = draftAssignments.filter(a => !a.valid_until);
+
+    // 元にあって下書きで消えたもの → valid_until = periodDate
+    const closedIds = originalActive
+      .filter(orig => !draftActive.find(d => d.id === orig.id))
+      .map(a => a.id);
+
+    // 元にあって変更されたもの → 元を close して新規追加
+    const changed = draftActive.filter(d => {
+      const orig = originalActive.find(o => o.id === d.id);
+      return orig && (orig.task_id !== d.task_id || orig.role !== d.role);
+    });
+    const changedOrigIds = changed.map(c => c.id);
+
+    // 新規追加されたもの（元にない）
+    const brandNew = draftActive.filter(d => !originalActive.find(o => o.id === d.id));
+
+    // 変更・新規 → valid_from = periodDate で追加
+    const toAdd = [
+      ...changed.map(d => ({ ...d, id: genId('a'), valid_from: periodDate, valid_until: '' })),
+      ...brandNew.map(d => ({ ...d, valid_from: periodDate, valid_until: '' })),
+    ];
+
+    const newAssignments = assignments.map(a => {
+      if (closedIds.includes(a.id) || changedOrigIds.includes(a.id)) {
+        return { ...a, valid_until: periodDate };
+      }
+      return a;
+    }).concat(toAdd);
+
+    setTasks(draftTasks);
+    setAssignments(newAssignments);
+    setEditMode(false);
+    setDraftTasks(null);
+    setDraftAssignments(null);
+    setViewPeriod('today'); // 反映後は今日時点に戻す
+    notify(`✅ 「${changeLabel}」の体制を反映しました`);
+  };
+
+  // 破棄
+  const cancelDraft = () => {
+    setEditMode(false);
+    setDraftTasks(null);
+    setDraftAssignments(null);
+    setCopied(null);
+    setAddingTo(null);
+    setAddingTask(false);
+    notify('↩️ 変更を破棄しました');
+  };
+
+  const groups = fDept ? (deptGroups[fDept] || []) : [...new Set(liveTasks.map(t=>t.group).filter(Boolean))].sort();
+  const visibleGroups = fGroup ? [fGroup] : groups;
+
+  const visibleTasks = liveTasks.filter(t =>
+    t.is_active && visibleGroups.includes(t.group) && (!fDept || t.dept === fDept)
+    && (!fCategory1 || t.category1 === fCategory1)
+  );
+
+  const category1Options = [...new Set(
+    liveTasks.filter(t => t.is_active && visibleGroups.includes(t.group) && (!fDept || t.dept === fDept))
+      .map(t => t.category1).filter(Boolean)
+  )].sort();
+
+  const asgnByTask = {};
+  visibleTasks.forEach(t => { asgnByTask[t.id] = []; });
+  liveAssignments.forEach(a => {
+    if (a.task_id in asgnByTask) asgnByTask[a.task_id].push(a);
+  });
+
+  // ── ドラッグ状態 ──────────────────────────────
+  const drag = React.useRef(null);
+  const [dragOverKey, setDragOverKey] = useState(null);
+
+  const onDragStart = (e, aId, isCopy) => {
+    if (!editMode) return;
+    drag.current = { aId, isCopy };
+    e.dataTransfer.effectAllowed = isCopy ? 'copy' : 'move';
+    setTimeout(() => { if (e.target) e.target.style.opacity = '0.38'; }, 0);
+  };
+  const onDragEnd = e => {
+    if (e.target) e.target.style.opacity = '1';
+    setDragOverKey(null);
+  };
+  const laneKey = (taskId, role) => `${taskId}:${role}`;
+  const onDragOverLane = (e, taskId, role) => {
+    if (!editMode) return;
+    e.preventDefault();
+    setDragOverKey(laneKey(taskId, role));
+  };
+  const onDropLane = (e, toTaskId, toRole) => {
+    e.preventDefault();
+    setDragOverKey(null);
+    if (!editMode || !drag.current) return;
+    const { aId, isCopy } = drag.current;
+    drag.current = null;
+    const asgn = draftAssignments.find(a => a.id === aId && !a.valid_until);
+    if (!asgn) return;
+    if (isCopy) {
+      setDraftAssignments(prev => [...prev, { ...asgn, id: genId('a'), task_id: toTaskId, role: toRole, valid_until: '' }]);
+      notify(`📋 ${asgn.employee_name} をコピーしました`);
+    } else {
+      if (asgn.task_id === toTaskId && asgn.role === toRole) return;
+      setDraftAssignments(prev => prev.map(a => a.id === aId ? { ...a, task_id: toTaskId, role: toRole } : a));
+      const toTask = liveTasks.find(t => t.id === toTaskId);
+      const roleLbl = { main: '主担当', sub: '副担当', advisor: 'Advisor' }[toRole] || toRole;
+      notify(`✅ ${asgn.employee_name} → ${toTask?.category2}（${roleLbl}）`);
+    }
+  };
+
+  const handleAdd = a => {
+    setDraftAssignments(p => [...p, a]);
+    setAddingTo(null);
+    notify(`✅ ${a.employee_name} を追加しました`);
+  };
+  const handleDelete = id => {
+    setDraftAssignments(p => p.filter(a => a.id !== id));
+    setConfirmDel(null);
+    notify('🗑 削除しました');
+  };
+  const handleCopy = a => {
+    setCopied(a);
+    notify(`📋 コピー: ${a.employee_name} — 貼り付け先の「貼付」を押してください`);
+  };
+  const handlePaste = (taskId, role) => {
+    if (!copied) return;
+    setDraftAssignments(p => [...p, { ...copied, id: genId('a'), task_id: taskId, role, valid_until: '' }]);
+    notify(`📋 ${copied.employee_name} を貼り付けました`);
+  };
+
+  const handleAddTask = () => {
+    if (!newTask.category2.trim()) return;
+    const group = fGroup || visibleGroups[0] || '';
+    const dept  = fDept  || depts[0] || '';
+    const t = { id: genId('t'), dept, group, category1: newTask.category1.trim(),
+                category2: newTask.category2.trim(), category3: newTask.category3.trim(),
+                manual_url: '', is_active: true };
+    setDraftTasks(p => [...p, t]);
+    setNewTask({ category1:'', category2:'', category3:'' });
+    setAddingTask(false);
+    notify(`✅ 業務「${t.category2}」を追加しました`);
+  };
+
+  const ROLES = ['advisor', 'main', 'sub'];
+  const ROLE_LABEL = { main: '主担当', sub: '副担当', advisor: 'Advisor' };
+  const ROLE_COLOR = { main: C.accent, sub: C.accent2, advisor: C.accent3 };
+
+  return (
+    <div style={{ padding: '16px 0' }}>
+
+      {/* ─── フィルタバー ─── */}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 16, fontWeight: 800, color: C.text, marginRight: 4 }}>🗂 かんばんボード</span>
+        <select value={fDept} onChange={e => { setFDept(e.target.value); setFGroup(''); }}
+          style={{ ...iStyle(), width: 130, fontSize: 13 }}>
+          <option value="">全部署</option>
+          {depts.map(d => <option key={d}>{d}</option>)}
+        </select>
+        <select value={fGroup} onChange={e => setFGroup(e.target.value)}
+          style={{ ...iStyle(), width: 175, fontSize: 13 }}>
+          <option value="">全グループ表示</option>
+          {groups.map(g => <option key={g}>{g}</option>)}
+        </select>
+        <select value={fCategory1} onChange={e => setFCategory1(e.target.value)}
+          style={{ ...iStyle(), width: 155, fontSize: 13 }}>
+          <option value="">全業務区分</option>
+          {category1Options.map(c => <option key={c}>{c}</option>)}
+        </select>
+        <span style={{ fontSize: 12, color: C.muted }}>{visibleTasks.length} 業務</span>
+
+        <div style={{ flex: 1 }} />
+
+        {/* 編集モード切替ボタン群 */}
+        {!editMode ? (
+          <button onClick={() => { setChangeLabelInput({ period: '', memo: '' }); setShowEditModal(true); }}
+            style={{ background: C.accent, color: '#fff', border: 'none', borderRadius: 9, padding: '8px 20px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            ✏️ 編集
+          </button>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ background: C.warn+'18', border: `1.5px solid ${C.warn}55`, borderRadius: 8, padding: '5px 12px', fontSize: 12, color: C.warn, fontWeight: 700 }}>
+              ✏️ 編集中：{changeLabel}
+            </div>
+            <button onClick={applyDraft}
+              style={{ background: C.accent3, color: '#fff', border: 'none', borderRadius: 9, padding: '8px 20px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+              ✅ 反映
+            </button>
+            <button onClick={cancelDraft}
+              style={{ background: '#fff', color: C.danger, border: `1.5px solid ${C.danger}55`, borderRadius: 9, padding: '8px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+              ✕ 破棄
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 編集不可バナー（閲覧モード時） */}
+      {!editMode && (
+        <div style={{ background: '#f8fafc', border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 14px', marginBottom: 14, fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+          🔒 閲覧モードです。変更するには「編集」を押してください。
+        </div>
+      )}
+
+      {/* コピー中バナー */}
+      {editMode && copied && (
+        <div style={{ background: C.accent2+'12', border: `1px solid ${C.accent2}44`, borderRadius: 8, padding: '7px 14px', marginBottom: 10, fontSize: 12, color: C.accent2, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+          📋 コピー中: {copied.employee_name} — 貼り付け先の「貼付」ボタンを押してください
+          <button onClick={() => setCopied(null)} style={{ background: 'none', border: 'none', color: C.accent2, cursor: 'pointer', fontSize: 16, lineHeight: 1, marginLeft: 4 }}>×</button>
+        </div>
+      )}
+
+      {/* 変更時期入力モーダル */}
+      {showEditModal && (
+        <Overlay onClose={() => setShowEditModal(false)}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 28, maxWidth: 380, width: '100%', boxShadow: '0 8px 32px #00000022' }}
+            onClick={e => e.stopPropagation()}>
+            <div style={{ fontWeight: 800, fontSize: 17, color: C.text, marginBottom: 6 }}>✏️ 編集モードを開始</div>
+            <p style={{ color: C.sub, fontSize: 13, marginBottom: 20, lineHeight: 1.6 }}>
+              変更内容は「反映」を押すまで保存されません。<br/>
+              新体制の開始時期を入力してください。
+            </p>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: 12, color: C.sub, fontWeight: 600, marginBottom: 6 }}>変更時期 <span style={{ color: C.danger }}>*</span></div>
+              <input
+                type="month"
+                value={changeLabelInput.period || ''}
+                onChange={e => setChangeLabelInput(p => ({ ...p, period: e.target.value }))}
+                style={{ ...iStyle(), fontSize: 14, padding: '10px 12px', marginBottom: 10 }}
+              />
+              <div style={{ fontSize: 12, color: C.sub, fontWeight: 600, marginBottom: 6 }}>メモ（任意）</div>
+              <input
+                autoFocus
+                value={changeLabelInput.memo || ''}
+                onChange={e => setChangeLabelInput(p => ({ ...p, memo: e.target.value }))}
+                onKeyDown={e => e.key === 'Enter' && changeLabelInput.period && startEdit()}
+                placeholder="例：Q2体制、4月異動 など"
+                style={{ ...iStyle(), fontSize: 14, padding: '10px 12px' }}
+              />
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button onClick={() => setShowEditModal(false)}
+                style={{ background: '#fff', border: `1px solid ${C.border}`, borderRadius: 9, padding: '9px 18px', fontSize: 13, cursor: 'pointer', color: C.sub }}>
+                キャンセル
+              </button>
+              <button onClick={startEdit} disabled={!changeLabelInput.period}
+                style={{ background: changeLabelInput.period ? C.accent : C.border, color: '#fff', border: 'none', borderRadius: 9, padding: '9px 22px', fontSize: 13, fontWeight: 700, cursor: changeLabelInput.period ? 'pointer' : 'not-allowed' }}>
+                編集を開始
+              </button>
+            </div>
+          </div>
+        </Overlay>
+      )}
+
+      {/* ─── ボード本体 ─── */}
+      {visibleTasks.length === 0 ? (
+        <div style={{ textAlign: 'center', color: C.muted, padding: '60px 0', fontSize: 14 }}>
+          部署・グループを選択すると業務が表示されます
+        </div>
+      ) : (
+        <div style={{ overflowX: 'auto', paddingBottom: 8 }}>
+          <table style={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 680 }}>
+            <thead>
+              <tr>
+                <th style={{ width: 240, minWidth: 200, padding: '10px 14px', background: '#f1f5f9', border: `1px solid ${C.border}`, borderRadius: '10px 0 0 0', textAlign: 'left', fontSize: 11, fontWeight: 700, color: C.sub, position: 'sticky', left: 0, zIndex: 2 }}>業務</th>
+                {ROLES.map((role, ri) => {
+                  const rc = ROLE_COLOR[role];
+                  return <th key={role} style={{ padding: '10px 14px', background: rc+'10', border: `1px solid ${C.border}`, borderLeft: 'none', borderRadius: ri===ROLES.length-1?'0 10px 0 0':0, textAlign: 'left', fontSize: 12, fontWeight: 800, color: rc, minWidth: 200 }}>{ROLE_LABEL[role]}</th>;
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {visibleTasks.map((task, ti) => {
+                const asgns = asgnByTask[task.id] || [];
+                const isLast = ti === visibleTasks.length - 1;
+                return (
+                  <tr key={task.id}>
+                    <td style={{ padding: editMode?'8px 10px':'10px 14px', background: `linear-gradient(135deg,${C.accent}08,${C.accent2}05)`, border: `1px solid ${C.border}`, borderTop: 'none', borderRadius: isLast?'0 0 0 10px':0, verticalAlign: 'top', position: 'sticky', left: 0, zIndex: 1 }}>
+                      {editMode ? (
+                        <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+                          <input
+                            value={task.category1}
+                            onChange={e => setDraftTasks(p => p.map(t => t.id===task.id ? {...t, category1: e.target.value} : t))}
+                            placeholder="業務区分"
+                            style={{ ...iStyle(), fontSize:10, padding:'3px 7px', color: C.accent2, fontWeight:700 }}
+                          />
+                          <input
+                            value={task.category2}
+                            onChange={e => setDraftTasks(p => p.map(t => t.id===task.id ? {...t, category2: e.target.value} : t))}
+                            placeholder="業務名 *"
+                            style={{ ...iStyle(), fontSize:13, padding:'4px 7px', fontWeight:800 }}
+                          />
+                          <input
+                            value={task.category3}
+                            onChange={e => setDraftTasks(p => p.map(t => t.id===task.id ? {...t, category3: e.target.value} : t))}
+                            placeholder="対象・補足"
+                            style={{ ...iStyle(), fontSize:10, padding:'3px 7px', color: C.muted }}
+                          />
+                          <input
+                            value={task.group}
+                            onChange={e => setDraftTasks(p => p.map(t => t.id===task.id ? {...t, group: e.target.value} : t))}
+                            placeholder="グループ名"
+                            style={{ ...iStyle(), fontSize:10, padding:'3px 7px', color: C.sub }}
+                          />
+                          <button
+                            onClick={() => {
+                              setDraftTasks(p => p.filter(t => t.id !== task.id));
+                              setDraftAssignments(p => p.filter(a => a.task_id !== task.id));
+                              notify(`🗑 業務「${task.category2}」を削除しました`);
+                            }}
+                            style={{ marginTop:2, background: C.danger+'14', border:`1px solid ${C.danger}33`, borderRadius:6, padding:'3px 0', fontSize:11, color:C.danger, cursor:'pointer', fontWeight:700 }}
+                          >🗑 この業務を削除</button>
+                        </div>
+                      ) : (
+                        <>
+                          <div style={{ fontSize: 10, color: C.accent2, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 2 }}>{task.category1}</div>
+                          <div style={{ fontSize: 13, fontWeight: 800, color: C.text, lineHeight: 1.3 }}>{task.category2}</div>
+                          {task.category3 && <div style={{ fontSize: 10, color: C.muted, marginTop: 2 }}>{task.category3}</div>}
+                          <div style={{ fontSize: 10, color: C.sub, marginTop: 4 }}>{task.group} · <span style={{ color: C.accent, fontWeight: 700 }}>{asgns.length}名</span></div>
+                        </>
+                      )}
+                    </td>
+                    {ROLES.map((role, ri) => {
+                      const cards = asgns.filter(a => a.role === role);
+                      const key = laneKey(task.id, role);
+                      const isOver = dragOverKey === key;
+                      const rc = ROLE_COLOR[role];
+                      return (
+                        <td key={role}
+                          onDragOver={e => onDragOverLane(e, task.id, role)}
+                          onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDragOverKey(null); }}
+                          onDrop={e => onDropLane(e, task.id, role)}
+                          style={{ padding: '8px 10px', border: `1px solid ${C.border}`, borderTop: 'none', borderLeft: 'none', borderRadius: isLast&&ri===ROLES.length-1?'0 0 10px 0':0, verticalAlign: 'top', background: isOver?rc+'14':'#fff', outline: isOver?`2px dashed ${rc}88`:'none', outlineOffset: -3, transition: 'background .1s', minWidth: 200 }}
+                        >
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minHeight: 44 }}>
+                            {cards.length===0 && editMode && !isOver && (
+                              <div style={{ fontSize: 10, color: '#ccc', textAlign: 'center', padding: '10px 0', border: '1px dashed #e2e8f0', borderRadius: 6 }}>ここへドロップ</div>
+                            )}
+                            {cards.map(a => (
+                              <div key={a.id} draggable={editMode}
+                                onDragStart={e => onDragStart(e, a.id, e.ctrlKey||e.metaKey)}
+                                onDragEnd={onDragEnd}
+                                style={{ background: '#fff', border: `1px solid ${C.border}`, borderLeft: `3px solid ${rc}`, borderRadius: 8, padding: '7px 8px', cursor: editMode?'grab':'default', boxShadow: '0 1px 3px #00000008', userSelect: 'none' }}
+                                onMouseEnter={e => e.currentTarget.style.boxShadow='0 3px 10px #00000014'}
+                                onMouseLeave={e => e.currentTarget.style.boxShadow='0 1px 3px #00000008'}
+                              >
+                                {editMode ? (
+                                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                                    <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:2 }}>
+                                      <Avatar name={a.employee_name} size={22} />
+                                      <input
+                                        value={a.employee_name}
+                                        onChange={e => setDraftAssignments(p => p.map(x => x.id===a.id ? {...x, employee_name: e.target.value} : x))}
+                                        placeholder="担当者名"
+                                        style={{ ...iStyle(), fontSize:12, padding:'3px 6px', fontWeight:700, flex:1 }}
+                                      />
+                                    </div>
+                                    <input
+                                      value={a.employee_email}
+                                      onChange={e => setDraftAssignments(p => p.map(x => x.id===a.id ? {...x, employee_email: e.target.value} : x))}
+                                      placeholder="メールアドレス"
+                                      style={{ ...iStyle(), fontSize:10, padding:'3px 6px', color: C.muted }}
+                                    />
+                                    <div style={{ display:'flex', gap:4, marginTop:2, justifyContent:'flex-end' }}>
+                                      <button onClick={() => handleCopy(a)} style={{ background: C.accent2+'14', border:'none', borderRadius:5, padding:'2px 7px', fontSize:11, color:C.accent2, cursor:'pointer' }}>📋</button>
+                                      <button onClick={() => setConfirmDel({id:a.id,name:a.employee_name})} style={{ background: C.danger+'12', border:'none', borderRadius:5, padding:'2px 7px', fontSize:11, color:C.danger, cursor:'pointer' }}>🗑</button>
+                                    </div>
+                                    <div style={{ fontSize:9, color:'#ccc', textAlign:'right', letterSpacing:1 }}>⠿ drag</div>
+                                  </div>
+                                ) : (
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                                    <Avatar name={a.employee_name} size={26} />
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                      <div style={{ fontWeight: 700, fontSize: 12, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.employee_name}</div>
+                                      {a.employee_email && <div style={{ fontSize: 10, color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.employee_email}</div>}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                            {editMode && addingTo===key && (
+                              <AddPersonInline taskId={task.id} defaultRole={role} onAdd={handleAdd} onCancel={() => setAddingTo(null)} />
+                            )}
+                          </div>
+                          {editMode && (
+                            <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
+                              {copied && <button onClick={() => handlePaste(task.id,role)} style={{ flex:1, background:C.accent2, color:'#fff', border:'none', borderRadius:6, padding:'4px 0', fontSize:11, fontWeight:700, cursor:'pointer' }}>📋 貼付</button>}
+                              <button onClick={() => setAddingTo(addingTo===key?null:key)} style={{ flex:1, background:addingTo===key?rc:rc+'16', color:addingTo===key?'#fff':rc, border:'none', borderRadius:6, padding:'4px 0', fontSize:13, fontWeight:800, cursor:'pointer' }}>＋</button>
+                            </div>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+            {editMode && <tfoot><tr>
+              <td colSpan={ROLES.length+1} style={{ padding:0, border:`1px solid ${C.border}`, borderTop:'none', borderRadius:'0 0 10px 10px', overflow:'hidden' }}>
+                {addingTask ? (
+                  <div style={{ display:'flex', gap:8, padding:'10px 14px', background:'#f0f9ff', alignItems:'flex-end', flexWrap:'wrap' }}>
+                    <div style={{ display:'flex', flexDirection:'column', gap:4, flex:'0 0 130px' }}>
+                      <span style={{ fontSize:10, color:C.sub, fontWeight:600 }}>業務区分</span>
+                      <input value={newTask.category1} onChange={e=>setNewTask(p=>({...p,category1:e.target.value}))} placeholder="HR / 価格 …" style={{ ...iStyle(), fontSize:12, padding:'6px 9px' }} />
+                    </div>
+                    <div style={{ display:'flex', flexDirection:'column', gap:4, flex:'1 1 180px' }}>
+                      <span style={{ fontSize:10, color:C.sub, fontWeight:600 }}>業務名 *</span>
+                      <input autoFocus value={newTask.category2} onChange={e=>setNewTask(p=>({...p,category2:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleAddTask()} placeholder="業務名を入力" style={{ ...iStyle(), fontSize:12, padding:'6px 9px' }} />
+                    </div>
+                    <div style={{ display:'flex', flexDirection:'column', gap:4, flex:'0 0 150px' }}>
+                      <span style={{ fontSize:10, color:C.sub, fontWeight:600 }}>対象・補足</span>
+                      <input value={newTask.category3} onChange={e=>setNewTask(p=>({...p,category3:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleAddTask()} placeholder="国名・モデルなど" style={{ ...iStyle(), fontSize:12, padding:'6px 9px' }} />
+                    </div>
+                    <div style={{ display:'flex', gap:6, paddingBottom:1 }}>
+                      <button onClick={handleAddTask} style={{ background:C.accent, color:'#fff', border:'none', borderRadius:8, padding:'7px 18px', fontSize:13, fontWeight:700, cursor:'pointer' }}>追加</button>
+                      <button onClick={() => { setAddingTask(false); setNewTask({category1:'',category2:'',category3:''}); }} style={{ background:'#fff', color:C.sub, border:`1px solid ${C.border}`, borderRadius:8, padding:'7px 14px', fontSize:13, cursor:'pointer' }}>キャンセル</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button onClick={() => setAddingTask(true)} style={{ width:'100%', background:'#f8fafc', border:'none', padding:'10px 14px', textAlign:'left', cursor:'pointer', fontSize:13, color:C.accent, fontWeight:700 }} onMouseEnter={e=>e.currentTarget.style.background='#eff6ff'} onMouseLeave={e=>e.currentTarget.style.background='#f8fafc'}>＋ 業務を追加</button>
+                )}
+              </td>
+            </tr></tfoot>}
+          </table>
+        </div>
+      )}
+
+      {confirmDel && (
+        <Overlay onClose={() => setConfirmDel(null)}>
+          <div style={{ background:'#fff', borderRadius:14, padding:26, maxWidth:340, width:'100%', boxShadow:'0 8px 32px #00000022' }} onClick={e=>e.stopPropagation()}>
+            <div style={{ fontWeight:700, fontSize:16, color:C.text, marginBottom:10 }}>削除の確認</div>
+            <p style={{ color:C.sub, fontSize:14, marginBottom:20 }}>「{confirmDel.name}」のアサインを削除しますか？</p>
+            <div style={{ display:'flex', gap:10, justifyContent:'flex-end' }}>
+              <button onClick={() => setConfirmDel(null)} style={{ background:'#fff', border:`1px solid ${C.border}`, borderRadius:8, padding:'7px 18px', cursor:'pointer', fontSize:13 }}>キャンセル</button>
+              <button onClick={() => handleDelete(confirmDel.id)} style={{ background:C.danger, border:'none', borderRadius:8, padding:'7px 18px', color:'#fff', fontWeight:700, cursor:'pointer', fontSize:13 }}>削除する</button>
+            </div>
+          </div>
+        </Overlay>
+      )}
+
+      {toast && (
+        <div style={{ position:'fixed', bottom:28, left:'50%', transform:'translateX(-50%)', background:'#1e293b', color:'#fff', borderRadius:10, padding:'11px 22px', fontWeight:700, fontSize:13, zIndex:300, boxShadow:'0 4px 20px #0006', whiteSpace:'nowrap', pointerEvents:'none' }}>
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SearchTab({tasks, assignments}) {
+  const [q, setQ] = useState('');
+  const [aiAns, setAiAns] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState([]);
+  const [selPerson, setSelPerson] = useState(null);
+
+  const joined = tasks.filter(t=>t.is_active).map(t => {
+    const as = assignments.filter(a=>a.task_id===t.id&&!a.valid_until);
+    const m = as.find(a=>a.role==='main');
+    return {...t, asgns:as, mainName:m?.employee_name||'', mainEmail:m?.employee_email||''};
+  });
+
+  const kwSearch = query => {
+    if(!query.trim()) return [];
+    const lq = query.toLowerCase();
+    return joined.filter(r=>[r.category1,r.category2,r.category3,r.dept,r.group,r.mainName,...r.asgns.map(a=>a.employee_name)].some(v=>v&&v.toLowerCase().includes(lq))).slice(0,20);
+  };
+
+  const handleSearch = async () => {
+    if(!q.trim()) return;
+    setLoading(true); setAiAns(''); setResults(kwSearch(q));
+    try {
+      const ctx = joined.slice(0,150).map(r=>`部署:${r.dept} G:${r.group} 区分:${r.category1} 業務:${r.category2}${r.category3?' ('+r.category3+')':''} 主担当:${r.mainName}(${r.mainEmail})${r.manual_url?' マニュアル:'+r.manual_url:''}`).join('\n');
+      const res = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:`あなたは組織ディレクトリアシスタントです。以下の組織データを元に、ユーザーの質問に日本語で答えてください。担当者名・メールアドレス・業務内容を具体的に。\n\n${ctx}`,messages:[{role:"user",content:q}]})});
+      const d = await res.json();
+      setAiAns(d.content?.map(c=>c.text||'').join('')||'');
+    } catch { setAiAns('AI検索でエラーが発生しました。'); }
+    setLoading(false);
+  };
+
+  const sug = ['研修担当','予算担当','価格改定','HIACEの担当','ITアンバサダー','秘書'];
+  return (
+    <div style={{padding:'24px 0'}}>
+      <div style={{position:'relative',marginBottom:12}}>
+        <input value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleSearch()} placeholder="業務内容・担当者・キーワードで検索…" style={{...iStyle(),padding:'14px 60px 14px 18px',fontSize:16}}/>
+        <button onClick={handleSearch} disabled={loading} style={{position:'absolute',right:8,top:'50%',transform:'translateY(-50%)',background:C.accent,border:'none',borderRadius:8,color:'#fff',padding:'8px 16px',cursor:'pointer',fontSize:14,fontWeight:600}}>{loading?'…':'検索'}</button>
+      </div>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:24}}>
+        {sug.map(s=><button key={s} onClick={()=>setQ(s)} style={{background:'#ffffff',border:`1px solid ${C.border}`,borderRadius:20,padding:'4px 12px',color:C.sub,cursor:'pointer',fontSize:13}}>{s}</button>)}
+      </div>
+      {aiAns && <div style={{background:'linear-gradient(135deg,#eff6ff,#f5f3ff)',border:`1px solid ${C.accent}33`,borderRadius:12,padding:20,marginBottom:20}}>
+        <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}><span style={{fontSize:20}}>🤖</span><span style={{color:C.accent,fontWeight:700,fontSize:13}}>AIアシスタント</span></div>
+        <p style={{color:C.text,lineHeight:1.75,margin:0,fontSize:14,whiteSpace:'pre-wrap'}}>{aiAns}</p>
+      </div>}
+      {results.length>0 && <div>
+        <div style={{color:C.sub,fontSize:12,marginBottom:10}}>キーワード一致 {results.length}件</div>
+        {results.map((r,i)=>(
+          <div key={i} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:'12px 14px',display:'flex',alignItems:'center',gap:12,marginBottom:6,cursor:'pointer',boxShadow:'0 1px 3px #0000000a'}} onClick={()=>r.mainName&&setSelPerson(r.mainName)} onMouseEnter={e=>e.currentTarget.style.borderColor=C.accent} onMouseLeave={e=>e.currentTarget.style.borderColor=C.border}>
+            <Avatar name={r.mainName} size={36}/>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{color:C.text,fontWeight:600,fontSize:13}}>{r.category2}{r.category3?' — '+r.category3:''}</div>
+              <div style={{color:C.sub,fontSize:11,marginTop:2}}>{r.dept} › {r.group} › {r.category1}</div>
+            </div>
+            <div style={{textAlign:'right',flexShrink:0}}>
+              <div style={{color:C.accent,fontSize:13,fontWeight:600}}>{r.mainName||'未アサイン'}</div>
+              <div style={{color:C.muted,fontSize:11}}>{r.mainEmail}</div>
+              {r.manual_url&&<a href={r.manual_url} target="_blank" rel="noreferrer" style={{color:C.accent3,fontSize:11}} onClick={e=>e.stopPropagation()}>📎 マニュアル</a>}
+            </div>
+          </div>
+        ))}
+      </div>}
+      {selPerson && <PersonModal name={selPerson} assignments={assignments} tasks={tasks} onClose={()=>setSelPerson(null)}/>}
+    </div>
+  );
+}
+
+function PersonDetail({name, assignments, tasks}) {
+  const my = assignments.filter(a=>a.employee_name===name&&!a.valid_until);
+  const tm = Object.fromEntries(tasks.map(t=>[t.id,t]));
+  const email = my[0]?.employee_email||'';
+  const grp = (role, color) => {
+    const list = my.filter(a=>a.role===role);
+    if(!list.length) return null;
+    return (
+      <div style={{marginBottom:14}}>
+        <div style={{color,fontSize:12,fontWeight:700,marginBottom:7}}>▶ {{main:'主担当業務',sub:'副担当業務',advisor:'Advisor'}[role]}</div>
+        {list.map(a=>{
+          const t = tm[a.task_id];
+          if(!t) return null;
+          return (
+            <div key={a.id} style={{background:'#f8fafc',borderRadius:8,padding:'9px 14px',borderLeft:`3px solid ${color}`,marginBottom:4,border:`1px solid ${C.border}`,borderLeftColor:color}}>
+              <div style={{color:C.text,fontSize:13}}>{t.category2}{t.category3?' / '+t.category3:''}</div>
+              <div style={{color:C.muted,fontSize:11,marginTop:2}}>{t.dept} › {t.group} › {t.category1}</div>
+              {t.manual_url&&<a href={t.manual_url} target="_blank" rel="noreferrer" style={{color:C.accent3,fontSize:11}}>📎 マニュアル</a>}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+  return (
+    <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:22}}>
+      <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:18}}>
+        <Avatar name={name} size={50}/>
+        <div>
+          <div style={{color:C.text,fontSize:19,fontWeight:700}}>{name}</div>
+          <div style={{color:C.sub,fontSize:13}}>{email}</div>
+          <div style={{color:C.muted,fontSize:12,marginTop:3}}>主担当 {my.filter(a=>a.role==='main').length}件 / 副担当 {my.filter(a=>a.role==='sub').length}件</div>
+        </div>
+      </div>
+      {grp('main',C.accent)}{grp('sub',C.accent2)}{grp('advisor',C.accent3)}
+      {my.length===0 && <div style={{color:C.muted,textAlign:'center',padding:'16px 0'}}>担当業務なし</div>}
+    </div>
+  );
+}
+
+function PersonModal({name, assignments, tasks, onClose}) {
+  return (
+    <Overlay onClose={onClose}>
+      <div style={{background:'#ffffff',borderRadius:16,padding:24,maxWidth:560,width:'100%',maxHeight:'82vh',overflow:'auto',boxShadow:'0 8px 32px #00000018'}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:16}}>
+          <span style={{color:C.text,fontWeight:700}}>{name} の担当業務</span>
+          <button onClick={onClose} style={{background:'none',border:'none',color:C.sub,cursor:'pointer',fontSize:20}}>×</button>
+        </div>
+        <PersonDetail name={name} assignments={assignments} tasks={tasks}/>
+      </div>
+    </Overlay>
+  );
+}
+
+function PersonTab({tasks, assignments}) {
+  const [sel, setSel] = useState(null);
+  const persons = [...new Set(assignments.filter(a=>!a.valid_until).map(a=>a.employee_name).filter(Boolean))].sort();
+  return (
+    <div style={{padding:'24px 0'}}>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:24}}>
+        {persons.map(p=>(
+          <button key={p} onClick={()=>setSel(p===sel?null:p)} style={{display:'flex',alignItems:'center',gap:7,background:sel===p?C.accent:C.card,border:`1px solid ${sel===p?C.accent:C.border}`,borderRadius:24,padding:'7px 14px',cursor:'pointer',color:sel===p?'#fff':C.text,fontSize:13,boxShadow:'0 1px 3px #0000000a'}}>
+            <Avatar name={p} size={22}/>{p}
+          </button>
+        ))}
+      </div>
+      {sel && <PersonDetail name={sel} assignments={assignments} tasks={tasks}/>}
+    </div>
+  );
+}
+
+function OrgChartTab({tasks, assignments}) {
+  const [eDept, setEDept] = useState(null);
+  const [eGroup, setEGroup] = useState(null);
+  const active = tasks.filter(t=>t.is_active);
+  const depts = [...new Set(active.map(t=>t.dept))].sort();
+  return (
+    <div style={{padding:'24px 0'}}>
+      {depts.map(dept => {
+        const dt = active.filter(t=>t.dept===dept);
+        const groups = [...new Set(dt.map(t=>t.group).filter(Boolean))].sort();
+        const od = eDept===dept;
+        return (
+          <div key={dept} style={{marginBottom:10}}>
+            <button onClick={()=>setEDept(od?null:dept)} style={{width:'100%',textAlign:'left',background:od?'linear-gradient(90deg,#eff6ff,#f5f3ff)':C.card,border:`1px solid ${od?C.accent:C.border}`,borderRadius:10,padding:'13px 16px',cursor:'pointer',display:'flex',justifyContent:'space-between',alignItems:'center',color:C.text,fontSize:15,fontWeight:700,boxShadow:od?'0 2px 8px #2563eb18':'0 1px 3px #0000000a'}}>
+              <span>🏢 {dept}</span>
+              <span style={{color:C.muted}}>{od?'▲':'▼'}</span>
+            </button>
+            {od && (
+              <div style={{paddingLeft:18,marginTop:6,display:'flex',flexDirection:'column',gap:5}}>
+                {groups.map(group => {
+                  const gt = dt.filter(t=>t.group===group);
+                  const members = [...new Set(assignments.filter(a=>!a.valid_until&&gt.find(t=>t.id===a.task_id)&&a.role==='main').map(a=>a.employee_name))];
+                  const key = `${dept}::${group}`, og = eGroup===key;
+                  return (
+                    <div key={group}>
+                      <button onClick={()=>setEGroup(og?null:key)} style={{width:'100%',textAlign:'left',background:og?'#f0f9ff':'#f8fafc',border:`1px solid ${og?C.accent+'66':C.border}`,borderRadius:8,padding:'10px 13px',cursor:'pointer',display:'flex',justifyContent:'space-between',alignItems:'center',color:C.text}}>
+                        <span style={{fontWeight:600,fontSize:14}}>👥 {group}</span>
+                        <div style={{display:'flex',alignItems:'center',gap:8}}>
+                          <span style={{color:C.muted,fontSize:12}}>{gt.length}業務</span>
+                          <div style={{display:'flex'}}>{members.slice(0,5).map((m,i)=><div key={m} style={{marginLeft:i>0?-6:0}}><Avatar name={m} size={20}/></div>)}</div>
+                          <span style={{color:C.muted}}>{og?'▲':'▼'}</span>
+                        </div>
+                      </button>
+                      {og && (
+                        <div style={{paddingLeft:14,marginTop:5}}>
+                          {[...new Set(gt.map(t=>t.category1))].map(cat => {
+                            const ct = gt.filter(t=>t.category1===cat);
+                            return (
+                              <div key={cat} style={{marginBottom:8}}>
+                                <div style={{color:C.accent3,fontSize:11,fontWeight:700,marginBottom:4,letterSpacing:1,textTransform:'uppercase'}}>{cat}</div>
+                                {ct.map(t => {
+                                  const m = assignments.find(a=>a.task_id===t.id&&a.role==='main'&&!a.valid_until);
+                                  const s = assignments.find(a=>a.task_id===t.id&&a.role==='sub'&&!a.valid_until);
+                                  return (
+                                    <div key={t.id} style={{background:'#ffffff',border:`1px solid ${C.border}`,borderRadius:6,padding:'6px 10px',marginBottom:3,display:'flex',alignItems:'center',justifyContent:'space-between',fontSize:12}}>
+                                      <span style={{color:C.sub}}>{t.category2}{t.category3?' / '+t.category3:''}</span>
+                                      <div style={{display:'flex',alignItems:'center',gap:5,flexShrink:0}}>
+                                        {m&&<><Avatar name={m.employee_name} size={18}/><span style={{color:C.accent,fontWeight:600}}>{m.employee_name}</span></>}
+                                        {s&&<span style={{color:C.muted}}>/ {s.employee_name}</span>}
+                                        {!m&&<span style={{color:C.danger}}>⚠ 未アサイン</span>}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// 統合テーブルタブ
+// tasks × assignments を JOIN して1行1アサインの非正規化テーブルを表示
+// ─────────────────────────────────────────────
+function TableTab({tasks, assignments}) {
+  const [sortKey, setSortKey] = useState('dept');
+  const [sortDir, setSortDir] = useState('asc');
+  const [filterText, setFilterText] = useState('');
+  const [filterDept, setFilterDept] = useState('');
+  const [filterRole, setFilterRole] = useState('');
+
+  // tasks と assignments を JOIN（担当者なしの業務も表示：LEFT JOIN相当）
+  const rows = [];
+  tasks.forEach(t => {
+    const asgns = assignments.filter(a => a.task_id === t.id);
+    if (asgns.length === 0) {
+      rows.push({
+        task_id: t.id, dept: t.dept, group: t.group,
+        category1: t.category1, category2: t.category2, category3: t.category3,
+        manual_url: t.manual_url, is_active: t.is_active,
+        assignment_id: '', employee_name: '', employee_email: '',
+        role: '', valid_from: '', valid_until: '',
+      });
+    } else {
+      asgns.forEach(a => {
+        rows.push({
+          task_id: t.id, dept: t.dept, group: t.group,
+          category1: t.category1, category2: t.category2, category3: t.category3,
+          manual_url: t.manual_url, is_active: t.is_active,
+          assignment_id: a.id, employee_name: a.employee_name, employee_email: a.employee_email,
+          role: a.role, valid_from: a.valid_from, valid_until: a.valid_until,
+        });
+      });
+    }
+  });
+
+  const depts = [...new Set(rows.map(r => r.dept))].sort();
+  const roleLabel = {main:'主担当', sub:'副担当', advisor:'Advisor', '':'—'};
+  const roleColor = {main:C.accent, sub:C.accent2, advisor:C.accent3, '':C.muted};
+
+  const filtered = rows.filter(r => {
+    if (filterDept && r.dept !== filterDept) return false;
+    if (filterRole && r.role !== filterRole) return false;
+    if (filterText) {
+      const q = filterText.toLowerCase();
+      return [r.dept, r.group, r.category1, r.category2, r.category3,
+              r.employee_name, r.employee_email].some(v => v && v.toLowerCase().includes(q));
+    }
+    return true;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    const va = a[sortKey]||'', vb = b[sortKey]||'';
+    return sortDir === 'asc' ? va.localeCompare(vb, 'ja') : vb.localeCompare(va, 'ja');
+  });
+
+  const handleSort = key => {
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortKey(key); setSortDir('asc'); }
+  };
+
+  const cols = [
+    {key:'dept',      label:'部署'},
+    {key:'group',     label:'グループ'},
+    {key:'category1', label:'業務区分'},
+    {key:'category2', label:'業務名'},
+    {key:'category3', label:'対象・補足'},
+    {key:'role',      label:'役割'},
+    {key:'employee_name',  label:'担当者名'},
+    {key:'employee_email', label:'メール'},
+    {key:'valid_from', label:'開始日'},
+    {key:'valid_until', label:'終了日'},
+    {key:'is_active',  label:'有効'},
+  ];
+
+  const thStyle = key => ({
+    padding:'9px 10px', textAlign:'left', fontSize:12, fontWeight:700,
+    color: sortKey===key ? C.accent : C.sub,
+    background:'#f1f5f9', borderBottom:`2px solid ${sortKey===key ? C.accent : C.border}`,
+    cursor:'pointer', whiteSpace:'nowrap', userSelect:'none',
+    position:'sticky', top:0, zIndex:1,
+  });
+  const tdStyle = (bold=false) => ({
+    padding:'8px 10px', fontSize:12, color: bold ? C.text : C.sub,
+    borderBottom:`1px solid ${C.border}`, whiteSpace:'nowrap', maxWidth:180,
+    overflow:'hidden', textOverflow:'ellipsis',
+  });
+
+  // ── CSVエクスポート ───────────────────────────
+  const CSV_COLS = [
+    { key: 'dept',           header: 'Department' },
+    { key: 'group',          header: 'GroupName' },
+    { key: 'category1',      header: 'Category1' },
+    { key: 'category2',      header: 'Category2' },
+    { key: 'category3',      header: 'Category3' },
+    { key: 'manual_url',     header: 'ManualURL' },
+    { key: 'is_active',      header: 'IsActive' },
+    { key: 'employee_name',  header: 'EmployeeName' },
+    { key: 'employee_email', header: 'EmployeeEmail' },
+    { key: 'role',           header: 'Role' },
+    { key: 'valid_from',     header: 'ValidFrom' },
+    { key: 'valid_until',    header: 'ValidUntil' },
+  ];
+  const toCSV = (data) => {
+    const esc = v => {
+      const s = v === true ? 'TRUE' : v === false ? 'FALSE' : String(v ?? '');
+      return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g,'""')}"` : s;
+    };
+    const header = CSV_COLS.map(c => c.header).join(',');
+    const body = data.map(r => CSV_COLS.map(c => esc(r[c.key])).join(',')).join('\n');
+    return '\uFEFF' + header + '\n' + body; // BOM付きUTF-8（Excelで文字化けしない）
+  };
+  const downloadCSV = (data, filename) => {
+    const blob = new Blob([toCSV(data)], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div style={{padding:'24px 0'}}>
+      {/* 説明バナー */}
+      <div style={{background:'linear-gradient(135deg,#eff6ff,#f5f3ff)',border:`1px solid ${C.accent}33`,borderRadius:10,padding:'12px 16px',marginBottom:16,fontSize:12,color:C.sub,lineHeight:1.7}}>
+        <span style={{fontWeight:700,color:C.accent}}>📋 統合テーブルビュー</span>　このテーブルは <code style={{background:'#e0e7ff',borderRadius:4,padding:'1px 5px',color:C.accent2}}>TaskAssignment</code> という1テーブルに相当します。<br/>
+        <span style={{color:C.muted}}>業務マスタ（tasks）と担当者（assignments）をJOINした非正規化ビューです。SharePointリストで実装する場合は、これを1つのリストとして管理できます。</span>
+      </div>
+
+      {/* フィルタ ＋ エクスポートボタン */}
+      <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:12,alignItems:'center'}}>
+        <input value={filterText} onChange={e=>setFilterText(e.target.value)} placeholder="キーワードで絞り込み…" style={{...iStyle(),width:200,fontSize:13}}/>
+        <select value={filterDept} onChange={e=>setFilterDept(e.target.value)} style={{...iStyle(),width:120,fontSize:13}}>
+          <option value="">全部署</option>
+          {depts.map(d=><option key={d}>{d}</option>)}
+        </select>
+        <select value={filterRole} onChange={e=>setFilterRole(e.target.value)} style={{...iStyle(),width:110,fontSize:13}}>
+          <option value="">全役割</option>
+          <option value="main">主担当</option>
+          <option value="sub">副担当</option>
+          <option value="advisor">Advisor</option>
+          <option value="">未アサイン</option>
+        </select>
+        <span style={{display:'flex',alignItems:'center',fontSize:12,color:C.sub}}>{sorted.length.toLocaleString()} 行 / {rows.length.toLocaleString()} 行</span>
+        <div style={{flex:1}}/>
+        {/* エクスポートボタン群 */}
+        <div style={{display:'flex',gap:6,alignItems:'center'}}>
+          <span style={{fontSize:11,color:C.muted,whiteSpace:'nowrap'}}>CSV出力：</span>
+          <button
+            onClick={() => downloadCSV(sorted, `TaskAssignments_filtered_${new Date().toISOString().slice(0,10)}.csv`)}
+            style={{background:'#fff',border:`1.5px solid ${C.accent}`,borderRadius:8,padding:'6px 14px',fontSize:12,fontWeight:700,color:C.accent,cursor:'pointer',display:'flex',alignItems:'center',gap:5,whiteSpace:'nowrap'}}
+            onMouseEnter={e=>e.currentTarget.style.background='#eff6ff'}
+            onMouseLeave={e=>e.currentTarget.style.background='#fff'}
+            title="現在の絞り込み条件で表示中のデータをCSV出力">
+            ⬇ 表示中のデータ（{sorted.length}行）
+          </button>
+          <button
+            onClick={() => downloadCSV(rows, `TaskAssignments_all_${new Date().toISOString().slice(0,10)}.csv`)}
+            style={{background:C.accent,border:'none',borderRadius:8,padding:'6px 14px',fontSize:12,fontWeight:700,color:'#fff',cursor:'pointer',display:'flex',alignItems:'center',gap:5,whiteSpace:'nowrap'}}
+            onMouseEnter={e=>e.currentTarget.style.opacity='0.85'}
+            onMouseLeave={e=>e.currentTarget.style.opacity='1'}
+            title="全履歴データ（valid_untilがあるものも含む）をCSV出力">
+            ⬇ 全データ（{rows.length}行）
+          </button>
+        </div>
+      </div>
+
+      {/* テーブル */}
+      <div style={{overflowX:'auto',borderRadius:10,border:`1px solid ${C.border}`,boxShadow:'0 1px 4px #0000000a'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',tableLayout:'auto'}}>
+          <thead>
+            <tr>
+              {cols.map(c=>(
+                <th key={c.key} style={thStyle(c.key)} onClick={()=>handleSort(c.key)}>
+                  {c.label}{sortKey===c.key ? (sortDir==='asc'?' ▲':' ▼') : ''}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((r, i) => (
+              <tr key={`${r.task_id}-${r.assignment_id||i}`}
+                  style={{background: i%2===0 ? '#ffffff' : '#f8fafc'}}
+                  onMouseEnter={e=>e.currentTarget.style.background='#eff6ff'}
+                  onMouseLeave={e=>e.currentTarget.style.background=i%2===0?'#ffffff':'#f8fafc'}>
+                <td style={tdStyle(true)}>{r.dept}</td>
+                <td style={tdStyle()}>{r.group}</td>
+                <td style={{...tdStyle(),color:C.accent2,fontWeight:600}}>{r.category1}</td>
+                <td style={tdStyle(true)} title={r.category2}>{r.category2}</td>
+                <td style={tdStyle()} title={r.category3}>{r.category3||'—'}</td>
+                <td style={tdStyle()}>
+                  {r.role
+                    ? <span style={{background:roleColor[r.role]+'18',color:roleColor[r.role],borderRadius:4,padding:'2px 7px',fontSize:11,fontWeight:700}}>{roleLabel[r.role]}</span>
+                    : <span style={{color:C.danger,fontSize:11}}>⚠ 未アサイン</span>}
+                </td>
+                <td style={tdStyle(true)}>
+                  {r.employee_name
+                    ? <span style={{display:'flex',alignItems:'center',gap:5}}><Avatar name={r.employee_name} size={18}/>{r.employee_name}</span>
+                    : <span style={{color:C.muted}}>—</span>}
+                </td>
+                <td style={{...tdStyle(),color:C.muted,fontSize:11}}>{r.employee_email||'—'}</td>
+                <td style={{...tdStyle(),color:C.muted,fontSize:11}}>{r.valid_from||'—'}</td>
+                <td style={{...tdStyle(),color:r.valid_until?C.danger:C.accent3,fontSize:11}}>{r.valid_until||'現在'}</td>
+                <td style={{...tdStyle(),textAlign:'center'}}>
+                  <span style={{fontSize:14}}>{r.is_active ? '✅' : '⛔'}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* テーブル定義メモ */}
+      <div style={{marginTop:20,background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:'14px 16px',fontSize:12}}>
+        <div style={{fontWeight:700,color:C.text,marginBottom:8}}>📌 SharePointリスト列定義（参考）</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:6}}>
+          {[
+            {col:'Department',     type:'テキスト',  note:'部署名'},
+            {col:'GroupName',      type:'テキスト',  note:'グループ名'},
+            {col:'Category1',      type:'テキスト',  note:'業務区分'},
+            {col:'Category2',      type:'テキスト',  note:'業務名（メイン）'},
+            {col:'Category3',      type:'テキスト',  note:'対象・補足'},
+            {col:'ManualURL',      type:'ハイパーリンク',note:'マニュアルURL'},
+            {col:'IsActive',       type:'はい/いいえ',note:'有効フラグ'},
+            {col:'EmployeeName',   type:'テキスト',  note:'担当者名'},
+            {col:'EmployeeEmail',  type:'テキスト',  note:'メールアドレス'},
+            {col:'Role',           type:'選択肢',    note:'main / sub / advisor'},
+            {col:'ValidFrom',      type:'日付',      note:'担当開始日'},
+            {col:'ValidUntil',     type:'日付',      note:'担当終了日（空=現在）'},
+          ].map(({col,type,note})=>(
+            <div key={col} style={{background:'#f8fafc',borderRadius:6,padding:'5px 10px',display:'flex',gap:8,alignItems:'baseline'}}>
+              <code style={{color:C.accent2,fontSize:11,fontWeight:700,flexShrink:0}}>{col}</code>
+              <span style={{color:C.muted,fontSize:11}}>{type}</span>
+              <span style={{color:C.sub,fontSize:11,marginLeft:'auto'}}>// {note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [tasks, setTasks, tl] = useStorage('org_tasks_v2', SEED_TASKS);
+  const [assignments, setAssignments, al] = useStorage('org_assignments_v2', SEED_ASSIGNMENTS);
+  const [tab, setTab] = useState('search');
+
+  // ── グローバル時点管理 ─────────────────────────
+  // 'today' or 'YYYY-MM'
+  const [viewPeriod, setViewPeriod] = useState('today');
+
+  // valid_from が存在する年月一覧（タイムライン選択肢）
+  const periodOptions = [...new Set(
+    (assignments||[]).map(a => a.valid_from ? a.valid_from.slice(0,7) : null).filter(Boolean)
+  )].sort();
+
+  const viewDateStr = viewPeriod === 'today'
+    ? new Date().toISOString().slice(0,10)
+    : viewPeriod + '-01';
+
+  // 指定時点で有効なアサインだけを全タブに渡す
+  const filteredAssignments = (assignments||[]).filter(a => {
+    const from  = a.valid_from  || '0000-01-01';
+    const until = a.valid_until || '9999-12-31';
+    return from <= viewDateStr && viewDateStr < until;
+  });
+
+  const periodLabel = ym => { const [y,m]=ym.split('-'); return `${y}年${parseInt(m)}月`; };
+
+  if(tl||al) return (
+    <div style={{minHeight:'100vh',background:C.bg,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div style={{color:C.sub,fontSize:16}}>読み込み中…</div>
+    </div>
+  );
+
+  const tabs = [{id:'search',label:'🔍 AI検索'},{id:'person',label:'👤 人物別'},{id:'org',label:'🏢 組織図'},{id:'manage',label:'⚙ 管理'},{id:'table',label:'📋 テーブル'}];
+  const aCount = filteredAssignments.length;
+
+  return (
+    <div style={{minHeight:'100vh',background:C.bg,color:C.text,fontFamily:'"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif'}}>
+      <div style={{background:'linear-gradient(135deg,#ffffff,#eff6ff)',borderBottom:`1px solid ${C.border}`,padding:'16px 24px',boxShadow:'0 1px 4px #00000010'}}>
+        <div style={{maxWidth:920,margin:'0 auto',display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}}>
+          <div style={{background:'linear-gradient(135deg,#2563eb,#7c3aed)',borderRadius:12,width:42,height:42,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,flexShrink:0}}>🗂</div>
+          <div style={{flex:1}}>
+            <h1 style={{margin:0,fontSize:20,fontWeight:800,color:C.text}}>組織ディレクトリ</h1>
+            <p style={{margin:0,color:C.sub,fontSize:12}}>有効業務 {tasks?.filter(t=>t.is_active).length??0}件 · アサイン {aCount}件</p>
+          </div>
+          {/* グローバル時点セレクト */}
+          <div style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}>
+            <span style={{fontSize:12,color:C.sub,fontWeight:600,whiteSpace:'nowrap'}}>表示時点：</span>
+            <select value={viewPeriod} onChange={e=>setViewPeriod(e.target.value)}
+              style={{...iStyle(),width:180,fontSize:13,
+                background: viewPeriod!=='today'?C.accent2+'14':'#fff',
+                color: viewPeriod!=='today'?C.accent2:C.text,
+                fontWeight: viewPeriod!=='today'?700:400,
+                border: viewPeriod!=='today'?`2px solid ${C.accent2}55`:`1px solid ${C.border}`,
+              }}>
+              <option value="today">📅 今日時点</option>
+              {[...periodOptions].reverse().map(ym=>(
+                <option key={ym} value={ym}>🕐 {periodLabel(ym)}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        {/* 過去時点閲覧バナー */}
+        {viewPeriod !== 'today' && (
+          <div style={{maxWidth:920,margin:'8px auto 0',background:C.accent2+'14',border:`1px solid ${C.accent2}44`,borderRadius:8,padding:'6px 14px',fontSize:12,color:C.accent2,fontWeight:700,display:'flex',alignItems:'center',gap:10}}>
+            🕐 {periodLabel(viewPeriod)} 時点の体制を全タブで表示中
+            <button onClick={()=>setViewPeriod('today')}
+              style={{background:C.accent2,color:'#fff',border:'none',borderRadius:6,padding:'2px 12px',fontSize:11,fontWeight:700,cursor:'pointer',marginLeft:'auto'}}>
+              今日時点に戻す
+            </button>
+          </div>
+        )}
+      </div>
+      <div style={{maxWidth:920,margin:'0 auto',padding:'0 24px 48px'}}>
+        <div style={{display:'flex',gap:4,marginTop:16,marginBottom:2,background:C.card,borderRadius:12,padding:4,border:`1px solid ${C.border}`,boxShadow:'0 1px 3px #0000000a'}}>
+          {tabs.map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)} style={{flex:1,background:tab===t.id?'linear-gradient(135deg,#2563eb,#7c3aed)':'transparent',border:'none',borderRadius:9,padding:'10px 8px',cursor:'pointer',color:tab===t.id?'#fff':C.sub,fontSize:13,fontWeight:tab===t.id?700:400,transition:'all .2s'}}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {tab==='search' && <SearchTab tasks={tasks} assignments={filteredAssignments}/>}
+        {tab==='person' && <PersonTab tasks={tasks} assignments={filteredAssignments}/>}
+        {tab==='org' && <OrgChartTab tasks={tasks} assignments={filteredAssignments}/>}
+        {tab==='manage' && <ManageTab tasks={tasks} setTasks={setTasks} assignments={assignments} setAssignments={setAssignments} viewPeriod={viewPeriod} setViewPeriod={setViewPeriod} periodOptions={periodOptions} periodLabel={periodLabel}/>}
+        {tab==='table' && <TableTab tasks={tasks} assignments={filteredAssignments}/>}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
